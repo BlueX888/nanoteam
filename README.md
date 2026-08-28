@@ -7,13 +7,13 @@
 
 > **A deep-research team in 1000 lines.**
 
-![核心代码行数](https://img.shields.io/badge/%E6%A0%B8%E5%BF%83%E4%BB%A3%E7%A0%81-169%20%2F%201000%20%E8%A1%8C-brightgreen)
+![核心代码行数](https://img.shields.io/badge/%E6%A0%B8%E5%BF%83%E4%BB%A3%E7%A0%81-174%20%2F%201000%20%E8%A1%8C-brightgreen)
 ![依赖](https://img.shields.io/badge/%E4%BE%9D%E8%B5%96-%E4%BB%85%20openai%20SDK-blue)
 ![协议](https://img.shields.io/badge/License-MIT-lightgrey)
 
 **nanoteam 是一个极简的多智能体教学项目**:以 deep research 为锚定场景,采用业界主流的
 Orchestrator-Workers(编排者-工作者)模式——一个 Leader 把研究目标拆解、分发给多个
-Worker 分头调查,再汇总成报告。全部核心代码控制在 1000 行以内(当前 **169 行**),
+Worker 分头调查,再汇总成报告。全部核心代码控制在 1000 行以内(当前 **174 行**),
 让新手在一天内读懂"deep research 类多智能体系统到底是怎么运转的"。
 
 **它不是又一个框架,而是一份可以运行的教材。**
@@ -109,6 +109,14 @@ export NANOTEAM_SEARCH_KEY=<你的搜索 Key>
 (title/url/content)",Tavily 原生即此格式;国内可选博查等服务,其响应字段不同,
 需按 `search.py` 顶部注释改 `run()` 一个函数(全项目唯一发 HTTP 请求的地方,约 20 行)。
 
+**可选:分解确认模式(v0.2)。**默认分解结果展示后自动执行;设置 `NANOTEAM_CONFIRM=1`
+后会在执行前停下询问(回车继续,输入 `n` 取消)——这是 human-in-the-loop 的最小形态,
+只有"继续/取消"两个选择,编辑任务留作读者练习:
+
+```sh
+export NANOTEAM_CONFIRM=1   # 不设置即保持全自动
+```
+
 ## 仓库结构与行数分布
 
 | 文件 | 行数(实测) | 职责 |
@@ -118,8 +126,8 @@ export NANOTEAM_SEARCH_KEY=<你的搜索 Key>
 | `nanoteam/search.py` | 23 | 搜索薄封装,**唯一发起 HTTP 请求的文件**(标准库 urllib,零新依赖) |
 | `nanoteam/worker.py` | 28 | Worker:一次 `run()` 即一个全新实例,上下文隔离 + 最小工具循环 |
 | `nanoteam/leader.py` | 40 | Leader:decompose / dispatch / aggregate,教学核心 |
-| `nanoteam/cli.py` | 27 | 入口:读材料、跑流程、渲染过程 |
-| **合计** | **169 / 1000** | |
+| `nanoteam/cli.py` | 32 | 入口:读材料、可选的分解确认、跑流程、渲染过程 |
+| **合计** | **174 / 1000** | |
 | `nanoteam/prompts.py` | 不计入 | 全部提示词与工具声明(一等公民,场景锚定只发生在这里) |
 | `tests/` `examples/` | 不计入 | 冒烟测试与三个示例 |
 
@@ -175,7 +183,8 @@ sh scripts/count_lines.sh     # 行数检查,> 1000 即失败
 2. 修改 `MAX_MATERIALS_CHARS`,体会材料超限时"报错 / 截断 / 摘要"三种方案的取舍;
 3. 换掉 `prompts.py` 的三段提示词,把研究团队改造成翻译团队或评审团队——
    验证"核心代码零场景专用逻辑"是真的;
-4. 给分解结果加一个"用户确认"环节(human-in-the-loop 的最小形态,v0.2 路线图项)。
+4. 把确认模式(`NANOTEAM_CONFIRM`)升级为"可编辑":确认时允许输入任务序号删掉
+   某个任务再执行——这是向"多轮人机协作"(社区扩展方向)迈出的第一步。
 
 ## License
 

@@ -1,5 +1,7 @@
 """入口:解析参数 → 读入材料 → decompose / dispatch / aggregate → 打印最终产出。
-过程透明(PRD F5)由分布在各环节的带前缀 print 实现,本文件负责首尾两端。"""
+过程透明(PRD F5)由分布在各环节的带前缀 print 实现,本文件负责首尾两端。
+人机交互(可选的分解确认)也属于入口职责,leader 保持纯编排(TDD 第 11 节)。"""
+import os
 import sys
 
 from nanoteam import leader, search
@@ -26,6 +28,11 @@ def main():
         amount = f"{total / 10000:.1f} 万字符" if total >= 10000 else f"{total} 字符"
         print(f"[leader] 读入 {len(files)} 个文件,共 {amount}")
     plan = leader.decompose(goal, files)
+    # 可选的分解确认(NANOTEAM_CONFIRM 非空即开启):human-in-the-loop 的最小形态,
+    # 只有"继续/取消"两个选择——编辑任务属于多轮协作,是非目标(留作读者练习)
+    if os.environ.get("NANOTEAM_CONFIRM"):
+        if input("[leader] 按分解结果继续执行?[回车=是 / n=取消] ").strip().lower() == "n":
+            sys.exit("[leader] 已取消,未执行任何任务")
     plan = leader.dispatch(plan)
     print("[leader] 全部任务完成,开始汇总")
     final_text = leader.aggregate(plan)

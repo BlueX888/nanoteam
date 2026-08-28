@@ -75,4 +75,26 @@ assert result == "基于搜索的结论", "工具循环应在模型交出结论�
 assert calls["n"] == 2, "应恰好调用模型两轮(一轮搜索 + 一轮结论)"
 
 os.environ.pop("NANOTEAM_SEARCH_URL", None)  # 清理,避免影响后续手测
+
+# ── 用例 3:分解确认模式(取消路径)────────────────────────────────────────────
+# 确认模式引入了又一处与外界的交互——标准输入,替换 builtins.input 即可离线测试,
+# 手法与替换 llm.chat / search.run 一脉相承:接缝可数,逐一替换。
+import builtins
+import sys
+
+from nanoteam import cli
+
+os.environ["NANOTEAM_CONFIRM"] = "1"
+builtins.input = lambda prompt="": "n"      # 模拟用户在确认环节选择取消
+sys.argv = ["nanoteam", "测试目标"]          # 零文件运行,分解走无材料路径
+llm.chat = lambda system, user, json_mode=False: json.dumps(
+    {"tasks": [{"description": "子任务", "expected_output": "一句话", "files": []}]},
+    ensure_ascii=False)
+try:
+    cli.main()
+    raise AssertionError("确认环节选择取消后,应当退出而不执行任务")
+except SystemExit as e:
+    assert "已取消" in str(e.code), f"退出信息应说明已取消,实际为:{e.code}"
+os.environ.pop("NANOTEAM_CONFIRM", None)
+
 print("冒烟测试通过 ✓")
