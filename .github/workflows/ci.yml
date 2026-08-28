@@ -1,0 +1,22 @@
+# CI:两道强制检查,与 README 承诺一致——
+# 1) 冒烟测试(零网络、零 key);2) 核心代码行数 ≤ 1000。
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 安装
+        run: pip install -e .
+      - name: 冒烟测试
+        run: python tests/test_smoke.py
+      - name: 行数检查(≤ 1000)
+        run: sh scripts/count_lines.sh

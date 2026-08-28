@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nanoteam"
+version = "0.1.0"
+description = "A deep-research team in 1000 lines. 极简多智能体教学项目:一个 Leader 分解目标、多个 Worker 分头执行、汇总成最终产出。"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["openai"]
+
+[project.scripts]
+nanoteam = "nanoteam.cli:main"
+
+[tool.setuptools]
+packages = ["nanoteam"]
