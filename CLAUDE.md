@@ -1,6 +1,6 @@
 # CLAUDE.md — nanoteam 裁决规则
 
-本文件只放"做判断用的规则"，不复述背景。产品问题以 `nanoteam-PRD.md` (v0.7) 为准，技术问题以 `nanoteam-TDD.md` (v0.5) 为准；本文件与两者冲突时，以文档为准。
+本文件只放"做判断用的规则"，不复述背景。产品问题以 `docs/nanoteam-PRD.md` (v0.7) 为准，技术问题以 `docs/nanoteam-TDD.md` (v0.6) 为准；本文件与两者冲突时，以文档为准。
 
 ## 0. 身份锚点
 

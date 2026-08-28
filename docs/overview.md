@@ -120,8 +120,8 @@ sh scripts/count_lines.sh     # 核心代码行数检查,超 1000 即失败
 
 | 你要查什么 | 对应文件 |
 |---|---|
-| 需求、功能编号(F1–F5)与验收标准 | [nanoteam-PRD.md](../nanoteam-PRD.md) |
-| 技术设计与字段取舍的依据 | [nanoteam-TDD.md](../nanoteam-TDD.md) |
+| 需求、功能编号(F1–F5)与验收标准 | [nanoteam-PRD.md](nanoteam-PRD.md) |
+| 技术设计与字段取舍的依据 | [nanoteam-TDD.md](nanoteam-TDD.md) |
 | 三段提示词全文及每条约束的设计意图 | [`nanoteam/prompts.py`](../nanoteam/prompts.py) |
 | 一次真实运行的完整报告 | [demo-report.md](../examples/demo-report.md) |
 | 行数统计的口径与脚本 | [`scripts/count_lines.sh`](../scripts/count_lines.sh) |

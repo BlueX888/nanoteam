@@ -1,15 +1,26 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-    <img src="assets/logo.svg" alt="nanoteam" width="440">
-  </picture>
-</p>
+<div align="center">
 
-> **A deep-research team in 1000 lines.**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+  <img src="assets/logo.svg" alt="nanoteam" width="440">
+</picture>
+
+### A deep-research team in 1000 lines.
 
 ![核心代码行数](https://img.shields.io/badge/%E6%A0%B8%E5%BF%83%E4%BB%A3%E7%A0%81-174%20%2F%201000%20%E8%A1%8C-brightgreen)
 ![依赖](https://img.shields.io/badge/%E4%BE%9D%E8%B5%96-%E4%BB%85%20openai%20SDK-blue)
 ![协议](https://img.shields.io/badge/License-MIT-lightgrey)
+
+**[快速开始](#快速开始)** ·
+**[工作原理](#它是怎么工作的)** ·
+**[配置](#配置)** ·
+**[入门文档](docs/overview.md)** ·
+**[机制精读](docs/how-it-works.md)** ·
+**[示例](#示例examples)**
+
+</div>
+
+---
 
 **nanoteam 是一个极简的多智能体教学项目**:以 deep research 为锚定场景,采用业界主流的
 Orchestrator-Workers(编排者-工作者)模式——一个 Leader 把研究目标拆解、分发给多个
@@ -20,6 +31,8 @@ Worker 分头调查,再汇总成报告。全部核心代码控制在 1000 行以
 配套两级阅读:[overview.md](docs/overview.md)(入门:跑通并看懂大概)→
 [how-it-works.md](docs/how-it-works.md)(精读:Orchestrator-Workers 机制拆解——拆、做、合、工具与失效边界)。
 
+## 快速开始
+
 三条命令跑通:
 
 ```sh
@@ -28,12 +41,19 @@ export NANOTEAM_API_KEY=<你的Key> NANOTEAM_BASE_URL=<服务地址> NANOTEAM_MO
 nanoteam "调研新手学习多智能体系统的三条路线,对比后给出建议"
 ```
 
+第二步:**把研究问题换成你自己的,或附上你的资料**——
+
+```sh
+nanoteam "综合这两份笔记,给出结论" a.md b.md
+```
+
+带材料运行即是"基于给定材料的 deep research":Leader 把资料与角度分给各 Worker,
+综合成报告,过程输出会多一行读入统计(`[leader] 读入 2 个文件,共 …`)。
+
 > **行数统计口径(公开声明)**:仅统计 `nanoteam/` 下除 `prompts.py`、`__init__.py`
 > 外所有 `.py` 文件的**非空、非注释行**;提示词、测试、示例、注释与空行不计入,
 > 与 nanoGPT 惯例一致。任何人可用一行命令复核:`sh scripts/count_lines.sh`。
 > 超过 1000 行即视为需求变更,CI 强制检查。
-
----
 
 ## 它是怎么工作的
 
@@ -72,20 +92,22 @@ nanoteam "调研新手学习多智能体系统的三条路线,对比后给出建
 [leader] 最终产出 ↓
 ```
 
-第二步:**把研究问题换成你自己的,或附上你的资料**——
-
-```sh
-nanoteam "综合这两份笔记,给出结论" a.md b.md
-```
-
-带材料运行即是"基于给定材料的 deep research":Leader 把资料与角度分给各 Worker,
-综合成报告,过程输出会多一行读入统计(`[leader] 读入 2 个文件,共 …`)。
-
 ## 配置
 
 只有三个环境变量,无配置文件、无 CLI 选项。**不设默认值、不偏向任何供应商**,
 任选一家 OpenAI 兼容服务(不想每次手敲,可 `cp .env.example .env` 填好后
 `source .env`——那只是 shell 层的便利,nanoteam 本身只读环境变量):
+
+| 环境变量 | 含义 | 必填 |
+|---|---|:---:|
+| `NANOTEAM_API_KEY` | 模型服务的 API Key | ✅ |
+| `NANOTEAM_BASE_URL` | OpenAI 兼容服务地址 | ✅ |
+| `NANOTEAM_MODEL` | 模型名 | ✅ |
+| `NANOTEAM_SEARCH_URL` / `NANOTEAM_SEARCH_KEY` | 开启 web 搜索(v0.2) | 可选 |
+| `NANOTEAM_CONFIRM` | 分解确认模式(v0.2) | 可选 |
+
+<details>
+<summary><b>两种供应商的配置示例(DeepSeek / Qwen)</b></summary>
 
 ```sh
 # DeepSeek 写法
@@ -98,6 +120,8 @@ export NANOTEAM_API_KEY=<你的 API Key>
 export NANOTEAM_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
 export NANOTEAM_MODEL=<模型名,如 qwen-plus>
 ```
+
+</details>
 
 **可选:开启 web 搜索(v0.2)。**再加两个环境变量,Worker 即可通过 function calling
 自主搜索互联网,从"基于已有知识/材料的研究"升级为真正的 deep research:
@@ -122,7 +146,7 @@ export NANOTEAM_CONFIRM=1   # 不设置即保持全自动
 ## 仓库结构与行数分布
 
 | 文件 | 行数(实测) | 职责 |
-|---|---|---|
+|---|:---:|---|
 | `nanoteam/task.py` | 14 | 核心数据结构:`Task` 与 `Plan`,整个系统唯一的状态容器 |
 | `nanoteam/llm.py` | 37 | 模型访问薄封装,**唯一接触第三方 SDK 的文件** |
 | `nanoteam/search.py` | 23 | 搜索薄封装,**唯一发起 HTTP 请求的文件**(标准库 urllib,零新依赖) |
@@ -171,13 +195,16 @@ sh scripts/count_lines.sh     # 行数检查,> 1000 即失败
 | [`research_angles.md`](examples/research_angles.md) | **横切**:同一材料多角度分析 |
 | [`analyze_repo/`](examples/analyze_repo/) | **进阶·自举**:让 nanoteam 研究自己的代码库(文件遍历脚本不进核心代码) |
 
-## 可讨论的临时决议
+<details>
+<summary><b>可讨论的临时决议</b></summary>
 
 以下两点为不阻塞实现而采取的临时决议,欢迎在 issue 中讨论:
 
 1. **不设任何默认模型与默认 base_url**:三个环境变量缺一即报错退出(报错信息附两种
    供应商的配置示例)。这避免了项目隐含推荐某家供应商,代价是首次配置多一步。
 2. **最终报告仅终端打印,不落盘**。"把报告写入 Markdown 文件"留作下面的读者练习。
+
+</details>
 
 ## 读者练习(从易到难)
 
@@ -190,4 +217,4 @@ sh scripts/count_lines.sh     # 行数检查,> 1000 即失败
 
 ## License
 
-MIT
+[MIT](LICENSE)
