@@ -101,13 +101,13 @@ export NANOTEAM_MODEL=<模型名,如 qwen-plus>
 自主搜索互联网,从"基于已有知识/材料的研究"升级为真正的 deep research:
 
 ```sh
-export NANOTEAM_SEARCH_URL=<搜索服务地址>   # 不设置则完全退回无搜索的行为
-export NANOTEAM_SEARCH_KEY=<搜索服务的 Key>
+export NANOTEAM_SEARCH_URL=https://api.tavily.com/search   # Tavily:接口形状零改动直用
+export NANOTEAM_SEARCH_KEY=<你的搜索 Key>
 ```
 
 接口形状为常见的"POST JSON `{"query": ...}` + Bearer 鉴权,响应含 results 列表
-(title/url/content)";接口不合的服务,改 `search.py` 一个文件即可(全项目唯一
-发 HTTP 请求的地方,约 20 行)。
+(title/url/content)",Tavily 原生即此格式;国内可选博查等服务,其响应字段不同,
+需按 `search.py` 顶部注释改 `run()` 一个函数(全项目唯一发 HTTP 请求的地方,约 20 行)。
 
 ## 仓库结构与行数分布
 
