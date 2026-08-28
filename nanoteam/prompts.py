@@ -68,3 +68,22 @@ LEADER_AGGREGATE = """你是深度研究团队的主研究员。所有子研究�
 - 使用结构化的 Markdown(标题、小节、必要的列表或表格);
 - 关键论断标注来源任务(如"(任务 2)"),让报告可追溯到中间结果;
 - 只输出报告本身。"""
+
+# ── SEARCH_TOOL:唯一工具的声明(function calling 协议的 tools 参数)────────────
+# 设计意图:
+# 1. 工具声明是提示词性质的文本——模型是否搜索、何时搜索、怎么措辞查询,
+#    几乎完全由 description 决定,所以它和提示词一样住在本文件,不进核心代码;
+# 2. "材料之外""你未掌握"引导模型优先用好任务包,而不是逢题必搜;
+# 3. 参数只有一个 query:只做一个最小工具,不做通用工具框架(PRD 非目标)。
+SEARCH_TOOL = {
+    "type": "function",
+    "function": {
+        "name": "web_search",
+        "description": "搜索互联网,获取输入材料之外的信息。仅当任务需要你未掌握的事实、数据或近况时使用;每次用一组简洁的关键词查询。",
+        "parameters": {
+            "type": "object",
+            "properties": {"query": {"type": "string", "description": "搜索关键词"}},
+            "required": ["query"],
+        },
+    },
+}

@@ -6,7 +6,7 @@
 | 文档版本 | v0.6 (新增第 10 节 v0.2 设计草案) |
 | 日期 | 2026-08-28 |
 | 关联文档 | nanoteam PRD v0.7 |
-| 状态 | 第 1–9 节已实现(v0.1);第 10 节待评审 |
+| 状态 | 第 1–9 节已实现(v0.1);第 10 节已实现(v0.2,实测 +56 行,总计 169 / 1000) |
 
 > 本文档将 PRD 中的产品约束(≤1000 行核心逻辑、零框架、过程透明、可一天读完)落地为具体的技术方案。与 PRD 一样,本文档本身也追求"能被新手一口气读完"。
 
@@ -286,7 +286,7 @@ def chat(system: str, user: str, json_mode: bool = False) -> str   # 原样保�
 def chat_tools(messages: list[dict], tools: list[dict]) -> dict    # 新增,仅 worker 使用
 ```
 
-`chat_tools` 发起一次带工具声明的对话补全,并把返回**翻译成纯字典**后交回:`{"content": str | None, "tool_calls": [{"id", "name", "arguments"}]}`(arguments 已做 `json.loads`)。翻译这一步是边界纪律:openai SDK 的对象类型不允许泄漏出 llm.py,worker 拿到的永远是标准库类型。不改 `chat` 去兼容两种用途——一个函数返回两种形状的联合类型,对新手是灾难("显式 > 抽象")。
+`chat_tools` 发起一次带工具声明的对话补全,并把返回**翻译成纯字典**后交回:形状即"可直接追加回 messages 的助手消息"(`{"role": "assistant", "content": ..., "tool_calls": [{"id", "type", "function": {"name", "arguments"}}]}`,arguments 保持 JSON 字符串,由 worker 解析)——这样 worker 无需重新组装消息,且读者见到的就是 OpenAI 工具调用的真实线上格式。翻译这一步是边界纪律:openai SDK 的对象类型不允许泄漏出 llm.py,worker 拿到的永远是标准库类型。不改 `chat` 去兼容两种用途——一个函数返回两种形状的联合类型,对新手是灾难("显式 > 抽象")。
 
 ### 10.4 search.py — 搜索薄封装(新文件,~25 行)
 
