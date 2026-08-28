@@ -18,7 +18,7 @@ Worker 分头调查,再汇总成报告。全部核心代码控制在 1000 行以
 
 **它不是又一个框架,而是一份可以运行的教材。**
 配套两级阅读:[overview.md](docs/overview.md)(入门:跑通并看懂大概)→
-[how-it-works.md](docs/how-it-works.md)(精读:逐段读懂 174 行,含设计裁决与真实翻车记)。
+[how-it-works.md](docs/how-it-works.md)(精读:从零重建一遍 nanoteam,每章先自己设计、再对照真实代码)。
 
 三条命令跑通:
 
