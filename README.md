@@ -22,62 +22,56 @@
 
 ---
 
-**nanoteam 是一个极简的多智能体教学项目**:以 deep research 为锚定场景,采用业界主流的
-Orchestrator-Workers(编排者-工作者)模式——一个 Leader 把研究目标拆解、分发给多个
-Worker 分头调查,再汇总成报告。全部核心代码控制在 1000 行以内(当前 **174 行**),
-让新手在一天内读懂"deep research 类多智能体系统到底是怎么运转的"。
+你见过 deep research 工作:提一个问题,它拆解、分头调查、汇总成报告。
+但它**内部**到底发生了什么?
+
+打开任何一个多智能体框架找答案,迎接你的是几万行代码、层层抽象和回调地狱。
+nanoteam 反着来:**一个 Leader、几个 Worker、174 行核心代码**,一天读完,
+从此你对"多智能体系统"这五个字不再心虚。
 
 **它不是又一个框架,而是一份可以运行的教材。**
+
+- **小到能读完** — 核心代码 ≤ 1000 行是写进 CI 的承诺,当前只用了 174 行
+- **薄到能看穿** — 唯一依赖是 openai SDK,没有基类、没有装饰器、没有魔法,数据流向一眼可见
+- **真到能跑通** — 不是伪代码,配好三个环境变量就能产出真实的研究报告
+
 配套两级阅读:[overview.md](docs/overview.md)(入门:跑通并看懂大概)→
-[how-it-works.md](docs/how-it-works.md)(精读:Orchestrator-Workers 机制拆解——拆、做、合、工具与失效边界)。
+[how-it-works.md](docs/how-it-works.md)(精读:拆、做、合、工具与失效边界)。
 
 ## 快速开始
 
-三条命令跑通:
+三条命令,从零到第一份研究报告:
 
 ```sh
 pip install -e .
-export NANOTEAM_API_KEY=<你的Key> NANOTEAM_BASE_URL=<服务地址> NANOTEAM_MODEL=<模型名>   # 两种配法见下文"配置"
+export NANOTEAM_API_KEY=<你的Key> NANOTEAM_BASE_URL=<服务地址> NANOTEAM_MODEL=<模型名>
 nanoteam "调研新手学习多智能体系统的三条路线,对比后给出建议"
 ```
 
-第二步:**把研究问题换成你自己的,或附上你的资料**——
+然后换成你自己的问题,或者直接把资料喂给它:
 
 ```sh
 nanoteam "综合这两份笔记,给出结论" a.md b.md
 ```
 
-带材料运行即是"基于给定材料的 deep research":Leader 把资料与角度分给各 Worker,
-综合成报告,过程输出会多一行读入统计(`[leader] 读入 2 个文件,共 …`)。
+附上文件,它就变成"基于给定材料的 deep research":Leader 把资料与角度分给各
+Worker,再综合成报告。
 
-> **行数统计口径(公开声明)**:仅统计 `nanoteam/` 下除 `prompts.py`、`__init__.py`
-> 外所有 `.py` 文件的**非空、非注释行**;提示词、测试、示例、注释与空行不计入,
-> 与 nanoGPT 惯例一致。任何人可用一行命令复核:`sh scripts/count_lines.sh`。
-> 超过 1000 行即视为需求变更,CI 强制检查。
+> **"174 行"是怎么数的?** 只统计 `nanoteam/` 下除 `prompts.py`、`__init__.py`
+> 外 `.py` 文件的非空、非注释行,与 nanoGPT 惯例一致。不信可以自己数:
+> `sh scripts/count_lines.sh`——超过 1000 行,CI 直接挂掉。
 
 ## 它是怎么工作的
 
-一次完整运行 = **N + 2 次模型调用**(1 次分解 + N 次执行 + 1 次汇总),成本可预估
-(开启可选的 web 搜索后,每次"执行"变为至多 `MAX_TOOL_ROUNDS` 轮的工具循环,见下文"配置"):
+没有黑箱。一次完整运行 = **N + 2 次模型调用**:1 次分解 + N 次执行 + 1 次汇总,
+成本可以掰着手指头算(开启 web 搜索后每次"执行"变为至多 `MAX_TOOL_ROUNDS`
+轮工具循环,见下文"配置"):
 
-```
-用户 ──goal[+文件]──▶ cli.py
-                     │ 读文件 → files{路径→内容}(可为空)
-                     ▼
-              leader.decompose ──chat(json, 仅文件清单)──▶ LLM
-                     │ 模型给出任务与文件分组;代码拼接内容
-                     ▼
-              leader.dispatch
-                     │ for task in tasks:      ← 顺序执行,无并发
-                     │     worker.run(task)    ← 每次全新上下文
-                     ▼
-              leader.aggregate ──chat──▶ LLM
-                     │ 最终报告
-                     ▼
-                  cli.py ──print──▶ 用户
-```
+<p align="center">
+  <img src="assets/architecture.svg" alt="nanoteam 工作流：用户目标经过 Leader 分解、N 个 Worker 执行、Leader 汇总，形成最终报告" width="100%">
+</p>
 
-运行时你会看到完整的过程(过程透明是本项目的生命线):
+运行时,整个过程摊开在你眼前——**过程透明是本项目的生命线**:
 
 ```
 [leader] 收到目标:调研新手学习多智能体系统的三条路线,对比后给出建议
@@ -94,9 +88,8 @@ nanoteam "综合这两份笔记,给出结论" a.md b.md
 
 ## 配置
 
-只有三个环境变量,无配置文件、无 CLI 选项。**不设默认值、不偏向任何供应商**,
-任选一家 OpenAI 兼容服务(不想每次手敲,可 `cp .env.example .env` 填好后
-`source .env`——那只是 shell 层的便利,nanoteam 本身只读环境变量):
+三个环境变量,没有配置文件,没有 CLI 选项。**不设默认值、不偏向任何供应商**——
+任选一家 OpenAI 兼容服务即可(嫌麻烦可 `cp .env.example .env` 填好后 `source .env`):
 
 | 环境变量 | 含义 | 必填 |
 |---|---|:---:|
@@ -104,7 +97,7 @@ nanoteam "综合这两份笔记,给出结论" a.md b.md
 | `NANOTEAM_BASE_URL` | OpenAI 兼容服务地址 | ✅ |
 | `NANOTEAM_MODEL` | 模型名 | ✅ |
 | `NANOTEAM_SEARCH_URL` / `NANOTEAM_SEARCH_KEY` | 开启 web 搜索(v0.2) | 可选 |
-| `NANOTEAM_CONFIRM` | 分解确认模式(v0.2) | 可选 |
+| `NANOTEAM_CONFIRM` | 执行前人工确认(v0.2) | 可选 |
 
 <details>
 <summary><b>两种供应商的配置示例(DeepSeek / Qwen)</b></summary>
@@ -123,27 +116,30 @@ export NANOTEAM_MODEL=<模型名,如 qwen-plus>
 
 </details>
 
-**可选:开启 web 搜索(v0.2)。**再加两个环境变量,Worker 即可通过 function calling
-自主搜索互联网,从"基于已有知识/材料的研究"升级为真正的 deep research:
+**想让它真的上网搜?** 再加两个环境变量,Worker 就会通过 function calling
+自主搜索互联网——从"基于已有知识/材料的研究"升级为真正的 deep research:
 
 ```sh
-export NANOTEAM_SEARCH_URL=https://api.tavily.com/search   # Tavily:接口形状零改动直用
+export NANOTEAM_SEARCH_URL=https://api.tavily.com/search   # Tavily:零改动直用
 export NANOTEAM_SEARCH_KEY=<你的搜索 Key>
 ```
 
-接口形状为常见的"POST JSON `{"query": ...}` + Bearer 鉴权,响应含 results 列表
-(title/url/content)",Tavily 原生即此格式;国内可选博查等服务,其响应字段不同,
-需按 `search.py` 顶部注释改 `run()` 一个函数(全项目唯一发 HTTP 请求的地方,约 20 行)。
+接口形状是常见的"POST JSON `{"query": ...}` + Bearer 鉴权,响应含 results
+列表(title/url/content)",Tavily 原生即此格式。想换国内的博查等服务?
+按 `search.py` 顶部注释改 `run()` 一个函数即可——那是全项目唯一发 HTTP
+请求的地方,约 20 行。
 
-**可选:分解确认模式(v0.2)。**默认分解结果展示后自动执行;设置 `NANOTEAM_CONFIRM=1`
-后会在执行前停下询问(回车继续,输入 `n` 取消)——这是 human-in-the-loop 的最小形态,
-只有"继续/取消"两个选择,编辑任务留作读者练习:
+**想在执行前把把关?** 设置 `NANOTEAM_CONFIRM=1`,分解结果展示后会停下来问你
+(回车继续,输入 `n` 取消)。这是 human-in-the-loop 的最小形态——只有
+"继续/取消"两个选择,编辑任务留作读者练习:
 
 ```sh
 export NANOTEAM_CONFIRM=1   # 不设置即保持全自动
 ```
 
 ## 仓库结构与行数分布
+
+六个文件讲完整个系统,每个文件一句话说清职责:
 
 | 文件 | 行数(实测) | 职责 |
 |---|:---:|---|
@@ -159,33 +155,51 @@ export NANOTEAM_CONFIRM=1   # 不设置即保持全自动
 
 ## 值得注意的设计约定
 
-- **decompose 两步分工**:模型只看"目标 + 文件清单(路径与行数)"做判断,代码按分组
-  搬运文件内容进 `Task.materials`——"模型做判断,代码做搬运"是 agent 工程的普适心法。
-- **接缝是可数的**:v0.1 系统与外界的接缝只有 `llm.chat` 一处;开启搜索后变成两处
-  (模型在 `llm.py`,搜索在 `search.py`)——"一个工具让接缝从一处变成两处"正是 v0.2
-  的第一课。引用形式统一 `from nanoteam import llm` + `llm.chat(...)`(search 同理),
-  **禁止** `from nanoteam.llm import chat`(后者会让冒烟测试的替换静默失效)。
-- **fail fast,不兜底**:API 失败不重试;分解 JSON 无效时抛出并打印模型原始输出,
-  让你亲眼观察模型行为;材料总量超过 `cli.py` 中的 `MAX_MATERIALS_CHARS`(10 万字符,
-  可修改的常量)直接报错退出;工具循环超过 `worker.py` 中的 `MAX_TOOL_ROUNDS`(5 轮)
-  同样抛错而非静默截断。
-- **定位锚定,代码中立**:deep research 只出现在提示词与示例中,核心代码是通用编排
-  引擎——换一套 `prompts.py`,nanoteam 就是另一个领域的团队。
-- **已知失效边界**:Leader 会累积所有 Worker 的结论,Worker 数量增多后(经验值 4 个
-  以上)会逼近上下文窗口上限。MVP 的 3–6 个任务不会触及,但你应该知道它会在哪里坏掉。
-  另:开启搜索后,模型调用次数从确定的 N + 2 变为一个区间(每个 Worker 至多
-  `MAX_TOOL_ROUNDS` 轮),成本不再是精确可预估的常数。
+这几条不是实现细节,而是可以带走复用的 agent 工程心法。
+
+<p align="center">
+  <img src="assets/principles.svg" alt="nanoteam 五条设计约定：判断与搬运分开、接缝可数、fail fast、代码中立、边界公开" width="100%">
+</p>
+
+**模型做判断,代码做搬运。**
+decompose 时模型只看"目标 + 文件清单(路径与行数)",给出任务与文件分组;
+把文件内容搬进 `Task.materials` 的是代码。让模型碰它不必碰的大块数据,
+是很多 agent 系统又贵又脆的根源。
+
+**接缝是可数的。**
+v0.1 系统与外界的接缝只有 `llm.chat` 一处;开启搜索后变成两处(模型在
+`llm.py`,搜索在 `search.py`)——"一个工具让接缝从一处变成两处"正是 v0.2
+的第一课。引用形式统一 `from nanoteam import llm` + `llm.chat(...)`
+(search 同理),**禁止** `from nanoteam.llm import chat`:后者会让冒烟测试
+的模块级替换静默失效。
+
+**fail fast,不兜底。**
+API 失败不重试;分解 JSON 无效时抛出并打印模型原始输出,让你亲眼观察模型行为;
+材料超过 `MAX_MATERIALS_CHARS`(10 万字符,`cli.py` 中可改的常量)直接报错退出;
+工具循环超过 `MAX_TOOL_ROUNDS`(5 轮,在 `worker.py`)同样抛错而非静默截断。
+每一次失败都摊开给你看,这正是教材该有的样子。
+
+**定位锚定,代码中立。**
+deep research 只出现在提示词与示例中,核心代码是通用编排引擎——
+换一套 `prompts.py`,nanoteam 就是另一个领域的团队。
+
+**失效边界写在明面上。**
+Leader 会累积所有 Worker 的结论,Worker 一多(经验值 4 个以上)就会逼近上下文
+窗口上限。MVP 的 3–6 个任务不会触及,但你应该知道它会在哪里坏掉。另外,开启
+搜索后模型调用次数从确定的 N + 2 变为一个区间,成本不再是精确可预估的常数。
 
 ## 冒烟测试与 CI
 
+零网络、零 key、零测试框架,毫秒级跑完:
+
 ```sh
-python tests/test_smoke.py    # 零网络、零 key、零测试框架,毫秒级完成
+python tests/test_smoke.py    # 离线跑完整闭环
 sh scripts/count_lines.sh     # 行数检查,> 1000 即失败
 ```
 
-测试用赋值逐一替换系统与外界的接缝(`llm.chat`、`llm.chat_tools`、`search.run`),
-离线跑完整闭环。看懂这个测试,你就理解了"接缝是可数的"——接缝每多一处,
-测试就多替换一处。
+测试的手法只有一种:用赋值逐一替换系统与外界的接缝(`llm.chat`、
+`llm.chat_tools`、`search.run`)。看懂这个测试,你就理解了"接缝是可数的"——
+接缝每多一处,测试就多替换一处。
 
 ## 示例(examples/)
 
@@ -207,6 +221,8 @@ sh scripts/count_lines.sh     # 行数检查,> 1000 即失败
 </details>
 
 ## 读者练习(从易到难)
+
+读懂之后,亲手改一改才算真的懂:
 
 1. 把最终报告写入 Markdown 文件(提示:改 `cli.py` 的最后三行);
 2. 修改 `MAX_MATERIALS_CHARS`,体会材料超限时"报错 / 截断 / 摘要"三种方案的取舍;

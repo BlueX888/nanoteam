@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 390" role="img" aria-labelledby="title desc">
+  <title id="title">nanoteam 的五条设计约定</title>
+  <desc id="desc">模型做判断代码做搬运，接缝是可数的，失败快速暴露，核心代码场景中立，失效边界公开写明。</desc>
+  <style>
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC",
+        "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+    .canvas { fill: #f7f8fa; }
+    .ink { fill: #212836; }
+    .muted { fill: #5d6675; }
+    .panel { fill: #ffffff; stroke: #d9dee7; }
+    .number { fill: #fff4df; }
+    .number-text { fill: #9a6712; }
+    @media (prefers-color-scheme: dark) {
+      .canvas { fill: #151922; }
+      .ink { fill: #e9ecf3; }
+      .muted { fill: #aab3c2; }
+      .panel { fill: #202631; stroke: #3b4351; }
+      .number { fill: #352b1c; }
+      .number-text { fill: #f0bd61; }
+    }
+  </style>
+
+  <rect class="canvas" width="1200" height="390" rx="18"/>
+  <text class="ink" x="54" y="58" font-size="28" font-weight="700">五条可以带走的工程心法</text>
+  <text class="muted" x="54" y="87" font-size="16">这些不是实现细节，而是设计 agent 系统时可以复用的判断标准。</text>
+
+  <g transform="translate(54,125)">
+    <rect class="panel" width="206" height="205" rx="12" stroke-width="1.5"/>
+    <circle class="number" cx="31" cy="34" r="17"/>
+    <text class="number-text" x="31" y="40" text-anchor="middle" font-size="16" font-weight="700">01</text>
+    <text class="ink" x="22" y="82" font-size="19" font-weight="700">判断与搬运分开</text>
+    <text class="muted" x="22" y="116" font-size="14">模型负责分工决策</text>
+    <text class="muted" x="22" y="142" font-size="14">代码负责传递材料</text>
+    <text class="ink" x="22" y="181" font-size="14" font-weight="600">便宜、稳定、可测试</text>
+  </g>
+
+  <g transform="translate(282,125)">
+    <rect class="panel" width="206" height="205" rx="12" stroke-width="1.5"/>
+    <circle class="number" cx="31" cy="34" r="17"/>
+    <text class="number-text" x="31" y="40" text-anchor="middle" font-size="16" font-weight="700">02</text>
+    <text class="ink" x="22" y="82" font-size="19" font-weight="700">接缝是可数的</text>
+    <text class="muted" x="22" y="116" font-size="14">v0.1 只有 llm.chat</text>
+    <text class="muted" x="22" y="142" font-size="14">工具让它增加到两处</text>
+    <text class="ink" x="22" y="181" font-size="14" font-weight="600">每处接缝都能替换</text>
+  </g>
+
+  <g transform="translate(510,125)">
+    <rect class="panel" width="206" height="205" rx="12" stroke-width="1.5"/>
+    <circle class="number" cx="31" cy="34" r="17"/>
+    <text class="number-text" x="31" y="40" text-anchor="middle" font-size="16" font-weight="700">03</text>
+    <text class="ink" x="22" y="82" font-size="19" font-weight="700">fail fast</text>
+    <text class="muted" x="22" y="116" font-size="14">不重试，不静默截断</text>
+    <text class="muted" x="22" y="142" font-size="14">原样暴露失败现场</text>
+    <text class="ink" x="22" y="181" font-size="14" font-weight="600">观察比兜底更有教学价值</text>
+  </g>
+
+  <g transform="translate(738,125)">
+    <rect class="panel" width="206" height="205" rx="12" stroke-width="1.5"/>
+    <circle class="number" cx="31" cy="34" r="17"/>
+    <text class="number-text" x="31" y="40" text-anchor="middle" font-size="16" font-weight="700">04</text>
+    <text class="ink" x="22" y="82" font-size="19" font-weight="700">代码保持中立</text>
+    <text class="muted" x="22" y="116" font-size="14">场景写进 prompts</text>
+    <text class="muted" x="22" y="142" font-size="14">编排引擎不绑定研究</text>
+    <text class="ink" x="22" y="181" font-size="14" font-weight="600">换提示词即可换团队</text>
+  </g>
+
+  <g transform="translate(966,125)">
+    <rect class="panel" width="180" height="205" rx="12" stroke-width="1.5"/>
+    <circle class="number" cx="31" cy="34" r="17"/>
+    <text class="number-text" x="31" y="40" text-anchor="middle" font-size="16" font-weight="700">05</text>
+    <text class="ink" x="22" y="82" font-size="19" font-weight="700">边界写在明面</text>
+    <text class="muted" x="22" y="116" font-size="14">结论越多</text>
+    <text class="muted" x="22" y="142" font-size="14">汇总越接近上限</text>
+    <text class="ink" x="22" y="181" font-size="14" font-weight="600">知道在哪里会坏</text>
+  </g>
+</svg>
