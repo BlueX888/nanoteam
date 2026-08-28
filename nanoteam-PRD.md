@@ -234,7 +234,7 @@ Worker 完成后将结果交回;全部完成后,Leader 将各结果整合为面�
 
 ### 8.2 开放问题(待后续讨论)
 
-1. 配套教学文档与代码是否同仓库维护?(发布前决定,不阻塞开发)
+1. ~~配套教学文档与代码是否同仓库维护?~~ 已决议:同仓库,置于 `docs/`(2026-08-28)。两级阅读:`overview.md`(入门)+ `how-it-works.md`(逐段精读,即路线图"持续"项《nanoteam 是如何工作的》)。
 
 > 已决议:~~tagline~~ → **"A deep-research team in 1000 lines."**(2026-08-28)。命名分工原则:名字说机制(nanoteam,不可变层)、tagline 说场景(deep research,可调整层);"deep-research" 关键词通过仓库 description、README 首段与 topics 标签承载检索,不进项目名。
 
