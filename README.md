@@ -82,7 +82,8 @@ nanoteam "综合这两份笔记,给出结论" a.md b.md
 ## 配置
 
 只有三个环境变量,无配置文件、无 CLI 选项。**不设默认值、不偏向任何供应商**,
-任选一家 OpenAI 兼容服务:
+任选一家 OpenAI 兼容服务(不想每次手敲,可 `cp .env.example .env` 填好后
+`source .env`——那只是 shell 层的便利,nanoteam 本身只读环境变量):
 
 ```sh
 # DeepSeek 写法

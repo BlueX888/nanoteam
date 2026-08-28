@@ -1,3 +1,6 @@
+# 本地密钥(绝不入库)
+.env
+
 # Python
 __pycache__/
 *.py[cod]
